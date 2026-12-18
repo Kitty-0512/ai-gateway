@@ -1,0 +1,34 @@
+[
+  {
+    "question": "支付订单总数",
+    "reference_sql": "SELECT COUNT(*) AS value FROM ds_ec_orders WHERE status = 'paid'"
+  },
+  {
+    "question": "已支付订单的销售额是多少",
+    "reference_sql": "SELECT ROUND(SUM(paid_amount), 2) AS value FROM ds_ec_orders WHERE status = 'paid'"
+  },
+  {
+    "question": "退款订单数是多少",
+    "reference_sql": "SELECT COUNT(*) AS value FROM ds_ec_orders WHERE status = 'refunded'"
+  },
+  {
+    "question": "各商品类目的销量是多少",
+    "reference_sql": "SELECT p.category, SUM(i.quantity) AS units_sold FROM ds_ec_order_items i JOIN ds_ec_orders o ON i.order_id = o.order_id JOIN ds_ec_products p ON i.product_id = p.product_id WHERE o.status = 'paid' GROUP BY p.category ORDER BY p.category"
+  },
+  {
+    "question": "各商品类目的销售额是多少",
+    "reference_sql": "SELECT p.category, ROUND(SUM(i.line_amount), 2) AS sales_amount FROM ds_ec_order_items i JOIN ds_ec_orders o ON i.order_id = o.order_id JOIN ds_ec_products p ON i.product_id = p.product_id WHERE o.status = 'paid' GROUP BY p.category ORDER BY p.category"
+  },
+  {
+    "question": "销量最高的三个商品是什么",
+    "reference_sql": "SELECT p.product_name, SUM(i.quantity) AS units_sold FROM ds_ec_order_items i JOIN ds_ec_orders o ON i.order_id = o.order_id JOIN ds_ec_products p ON i.product_id = p.product_id WHERE o.status = 'paid' GROUP BY p.product_id, p.product_name ORDER BY units_sold DESC, p.product_name LIMIT 3"
+  },
+  {
+    "question": "平均客单价是多少",
+    "reference_sql": "SELECT ROUND(SUM(paid_amount) / NULLIF(COUNT(*), 0), 2) AS value FROM ds_ec_orders WHERE status = 'paid'"
+  },
+  {
+    "question": "每天的支付订单数是多少",
+    "reference_sql": "SELECT order_date, COUNT(*) AS order_count FROM ds_ec_orders WHERE status = 'paid' GROUP BY order_date ORDER BY order_date"
+  }
+]
