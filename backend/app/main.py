@@ -102,6 +102,15 @@ async def lifespan(app: FastAPI):
             db.close()
             logger.info("  元数据表: ✅ 已就绪 (datasets, conversations, messages)")
 
+            # 内置电商合成数据集（商品、订单、订单明细）
+            try:
+                from app.services.sql.seed_ecommerce_data import ensure_ecommerce_builtin_datasets
+                ecommerce_ids = ensure_ecommerce_builtin_datasets()
+                if ecommerce_ids:
+                    logger.info("  内置电商数据集: ✅ dataset_ids=%s", ecommerce_ids)
+            except Exception as seed_exc:
+                logger.warning("  内置电商数据集: ⚠️ %s", seed_exc)
+
             # 内置 SEO 演示数据集（Site 流量 + 关键词排名）
             try:
                 from app.services.sql.seed_seo_data import ensure_seo_builtin_datasets
