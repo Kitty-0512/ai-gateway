@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { uploadSqlFile, fetchDefaultDatasets } from '@/api/client'
+import { uploadSqlFile, fetchEcommerceDatasets } from '@/api/client'
 
 const emit = defineEmits(['start'])
 const visible = defineModel('visible', { type: Boolean, default: false })
@@ -12,7 +12,7 @@ const file = ref(null)
 const fileText = ref('')
 const dragging = ref(false)
 const submitting = ref(false)
-const useBuiltinSeo = ref(false)
+const useBuiltinEcommerce = ref(false)
 const builtinInfo = ref(null)
 
 const acceptExtensions = computed(() =>
@@ -68,7 +68,7 @@ function resetForm() {
   text.value = ''
   file.value = null
   fileText.value = ''
-  useBuiltinSeo.value = false
+  useBuiltinEcommerce.value = false
   builtinInfo.value = null
   visible.value = false
 }
@@ -78,7 +78,7 @@ function changeTool(nextTool) {
   file.value = null
   fileText.value = ''
   text.value = ''
-  useBuiltinSeo.value = false
+  useBuiltinEcommerce.value = false
   builtinInfo.value = null
 }
 
@@ -88,35 +88,35 @@ async function handleStart() {
 
   try {
     if (tool.value === 'sql') {
-      if (useBuiltinSeo.value) {
-        const result = await fetchDefaultDatasets()
+      if (useBuiltinEcommerce.value) {
+        const result = await fetchEcommerceDatasets()
         builtinInfo.value = result
         const names = (result.datasets || []).map((d) => d.display_name).join('、')
         emit('start', {
           tool: 'sql',
           meta: {
-            fileName: '内置 SEO 演示数据集',
+            fileName: '内置电商演示数据集',
             selectedMode: 'sql',
             datasetIds: result.dataset_ids || [],
             datasetInfo: result,
-            builtinSeo: true,
+            builtinEcommerce: true,
           },
           welcomeMessage:
-            `已加载内置 SEO 经营分析数据集（${names}）\n`
+            `已加载内置电商订单分析数据集（${names}）\n`
             + `共 ${(result.datasets || []).reduce((s, d) => s + (d.row_count || 0), 0)} 行数据\n\n`
             + `推荐问题：\n`
-            + `• 最近30天哪个网站流量下降最多？\n`
-            + `• Site A 最近30天 PV 和 UV 是多少？\n`
-            + `• 为什么 Site A 最近流量下降？\n`
-            + `• Site A 哪些关键词排名下降超过3位？`,
+            + `• 最近30天每天的销售额趋势如何？\n`
+            + `• 各商品类目的销量和销售额是多少？\n`
+            + `• 哪些商品销量最高？\n`
+            + `• 最近30天的退款率是多少？`,
         })
-        ElMessage.success('已加载内置 SEO 数据集')
+        ElMessage.success('已加载内置电商数据集')
         resetForm()
         return
       }
 
       if (!file.value) {
-        ElMessage.warning('请上传数据文件，或选择内置 SEO 演示数据集')
+        ElMessage.warning('请上传数据文件，或选择内置电商演示数据集')
         return
       }
 
@@ -181,12 +181,12 @@ async function handleStart() {
 }
 
 const canStart = computed(() => {
-  if (tool.value === 'sql') return !!file.value || useBuiltinSeo.value
+  if (tool.value === 'sql') return !!file.value || useBuiltinEcommerce.value
   return !!text.value.trim() || !!(file.value && fileText.value)
 })
 
-function selectBuiltinSeo() {
-  useBuiltinSeo.value = true
+function selectBuiltinEcommerce() {
+  useBuiltinEcommerce.value = true
   file.value = null
   fileText.value = ''
 }
@@ -265,7 +265,7 @@ function selectBuiltinSeo() {
     </div>
     <div v-else class="sql-tip">
       <el-alert
-        title="上传 CSV/Excel，或使用内置 SEO 演示数据（3 站点 × 60 天流量 + 关键词排名）。"
+        title="上传 CSV/Excel，或使用内置电商演示数据（商品、订单、订单明细）。"
         type="info"
         :closable="false"
         show-icon
@@ -275,12 +275,12 @@ function selectBuiltinSeo() {
           type="primary"
           plain
           size="small"
-          :class="{ active: useBuiltinSeo }"
-          @click="selectBuiltinSeo"
+          :class="{ active: useBuiltinEcommerce }"
+          @click="selectBuiltinEcommerce"
         >
-          使用内置 SEO 演示数据集
+          使用内置电商演示数据集
         </el-button>
-        <span v-if="useBuiltinSeo" class="builtin-hint">已选择：站点流量 + 关键词排名（无需上传文件）</span>
+        <span v-if="useBuiltinEcommerce" class="builtin-hint">已选择：商品 + 订单 + 订单明细（无需上传文件）</span>
       </div>
     </div>
 
