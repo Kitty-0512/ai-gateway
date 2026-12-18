@@ -33,7 +33,7 @@ from app.core.orchestrator import run_stream
 from app.core.router import resolve_tool
 from app.core.session_store import store
 from app.core.sse_utils import sse_event_generator
-from app.routers import log_diagnose, sql_analyze
+from app.routers import ecommerce_admin, log_diagnose, sql_analyze
 
 logging.basicConfig(
     level=logging.INFO,
@@ -223,6 +223,7 @@ app.add_middleware(
 
 # 注册子路由（保留专门的端点供直接调用）
 app.include_router(sql_analyze.router)
+app.include_router(ecommerce_admin.router)
 app.include_router(log_diagnose.router)
 
 # ═══ MCP Server 暴露（#7） ═══
