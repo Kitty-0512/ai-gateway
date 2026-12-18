@@ -17,6 +17,11 @@ const routes = [
     component: () => import('@/views/SQLWorkspaceView.vue'),
   },
   {
+    path: '/ecommerce-admin',
+    name: 'EcommerceAdmin',
+    component: () => import('@/views/EcommerceAdminView.vue'),
+  },
+  {
     path: '/log-diagnosis',
     name: 'LogDiagnosis',
     component: () => import('@/views/LogDiagnosisView.vue'),
