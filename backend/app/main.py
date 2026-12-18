@@ -33,7 +33,7 @@ from app.core.orchestrator import run_stream
 from app.core.router import resolve_tool
 from app.core.session_store import store
 from app.core.sse_utils import sse_event_generator
-from app.routers import log_diagnose, sql_analyze
+from app.routers import ecommerce_admin, log_diagnose, sql_analyze
 
 logging.basicConfig(
     level=logging.INFO,
@@ -98,9 +98,36 @@ async def lifespan(app: FastAPI):
                     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
             """))
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS app_sessions (
+                    session_id VARCHAR(32) PRIMARY KEY,
+                    mode VARCHAR(20) NOT NULL,
+                    created_at VARCHAR(40) NOT NULL,
+                    meta_json TEXT NOT NULL
+                )
+            """))
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS app_session_messages (
+                    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                    session_id VARCHAR(32) NOT NULL,
+                    role VARCHAR(20) NOT NULL,
+                    content LONGTEXT NOT NULL,
+                    created_at VARCHAR(40) NOT NULL,
+                    INDEX idx_session_message (session_id, id)
+                )
+            """))
             db.commit()
             db.close()
             logger.info("  元数据表: ✅ 已就绪 (datasets, conversations, messages)")
+
+            # 内置电商合成数据集（商品、订单、订单明细）
+            try:
+                from app.services.sql.seed_ecommerce_data import ensure_ecommerce_builtin_datasets
+                ecommerce_ids = ensure_ecommerce_builtin_datasets()
+                if ecommerce_ids:
+                    logger.info("  内置电商数据集: ✅ dataset_ids=%s", ecommerce_ids)
+            except Exception as seed_exc:
+                logger.warning("  内置电商数据集: ⚠️ %s", seed_exc)
 
             # 内置 SEO 演示数据集（Site 流量 + 关键词排名）
             try:
@@ -196,6 +223,7 @@ app.add_middleware(
 
 # 注册子路由（保留专门的端点供直接调用）
 app.include_router(sql_analyze.router)
+app.include_router(ecommerce_admin.router)
 app.include_router(log_diagnose.router)
 
 # ═══ MCP Server 暴露（#7） ═══
@@ -358,8 +386,18 @@ async def unified_chat_stream(payload: ChatRequest):
     session_id = sess["session_id"]
 
     async def producer():
+        user_text = body.get("question") or body.get("content") or ""
+        if user_text:
+            store.append_message(session_id, "user", str(user_text)[:12000])
         yield "session", {"session_id": session_id}
         async for event, data in run_stream(body):
+            if event == "result" and isinstance(data, dict):
+                answer = data.get("answer") or data.get("result") or ""
+                if answer:
+                    store.append_message(
+                        session_id, "assistant",
+                        answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False, default=str),
+                    )
             yield event, data
 
     return StreamingResponse(

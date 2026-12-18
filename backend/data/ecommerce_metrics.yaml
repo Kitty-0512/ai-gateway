@@ -1,0 +1,54 @@
+# 电商指标语义层。所有金额单位：元。
+metrics:
+  sales_amount:
+    label: 销售额
+    formula: "SUM(CASE WHEN o.status = 'paid' THEN o.paid_amount ELSE 0 END)"
+    description: 仅统计已支付订单的实付金额；已退款与已取消订单不计入
+  order_count:
+    label: 支付订单数
+    formula: "COUNT(DISTINCT CASE WHEN o.status = 'paid' THEN o.order_id END)"
+    description: 仅统计已支付订单
+  avg_order_value:
+    label: 客单价
+    formula: "销售额 / 支付订单数"
+    description: 分母为已支付订单数，注意除零
+  units_sold:
+    label: 销量
+    formula: "SUM(CASE WHEN o.status = 'paid' THEN i.quantity ELSE 0 END)"
+    description: 已支付订单对应的商品件数
+  refund_rate:
+    label: 退款率
+    formula: "退款订单数 / (已支付订单数 + 已退款订单数)"
+    description: 退款订单数除以支付成功或已退款的订单总数
+aliases:
+  销售额: sales_amount
+  营业额: sales_amount
+  GMV: sales_amount
+  订单数: order_count
+  支付订单: order_count
+  客单价: avg_order_value
+  销量: units_sold
+  卖出多少件: units_sold
+  退款率: refund_rate
+phrase_rules:
+  销售额最高:
+    metric: sales_amount
+    sort: desc
+    hint: 按已支付订单的实付金额降序
+  热销商品:
+    metric: units_sold
+    sort: desc
+    hint: 将订单明细按 order_id 关联订单，按 product_id 关联商品，仅统计 paid 订单
+tables:
+  ds_ec_products:
+    description: 商品维表
+    grain: product_id
+    key_columns: [product_id, product_name, category, unit_price]
+  ds_ec_orders:
+    description: 订单事实表
+    grain: order_id
+    key_columns: [order_id, user_id, order_date, status, paid_amount]
+  ds_ec_order_items:
+    description: 订单商品明细
+    grain: order_id + product_id
+    key_columns: [order_id, product_id, quantity, line_amount]

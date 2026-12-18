@@ -120,6 +120,8 @@ async function handleDeleteSession(id, e) {
     await ElMessageBox.confirm('确定删除该会话？', '确认删除', {
       type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消',
     })
+    const serverId = store.sessions.find((item) => item.id === id)?.meta?.serverSessionId
+    if (serverId) await fetch(`/api/sessions/${serverId}`, { method: 'DELETE' })
     store.remove(id)
   } catch { /* cancelled */ }
 }
@@ -182,7 +184,7 @@ function stageLabelText(key) {
 function buildPayload(userText) {
   const mode = store.currentSession?.meta?.selectedMode || undefined
   const payload = {
-    session_id: store.currentId,
+    session_id: store.currentSession?.meta?.serverSessionId || undefined,
     file_name: store.currentSession?.meta?.fileName || undefined,
     mode,
     dataset_ids: store.currentSession?.meta?.datasetIds || [],
@@ -238,6 +240,9 @@ async function sendRequest(payload, userMessage) {
     await unifiedChatStream(
       payload,
       {
+        session(data) {
+          if (data.session_id) store.setMeta(store.currentId, { serverSessionId: data.session_id })
+        },
         routing(data) {
           trace.tool = trace.tool || data.tool || ''
           trace.toolReason = trace.toolReason || data.reason || ''

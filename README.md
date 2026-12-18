@@ -1,3 +1,37 @@
+# 电商智能数据查询系统（毕业设计改造分支）
+
+本分支在原 Data Agent 项目中增加**电商订单问数演示**。前端为 Vue 3，后端为 FastAPI，MySQL 存储演示数据；通过现有 Text-to-SQL 链路查询电商商品、订单和订单明细，并展示表格、SQL 与图表。
+
+启动 MySQL 后，后端首次启动会生成合成的电商演示数据。在「新建会话 → 数据分析」中选择「使用内置电商演示数据集」，即可尝试“最近 30 天每天的销售额趋势如何”“哪些商品销量最高”等问题。接口 `GET /api/sql/ecommerce-datasets` 返回三个数据集的 ID。具体数据库与模型环境变量仍按下文配置。
+
+**当前范围：**配置 MySQL 后，统一问数会话及消息会写入 `app_sessions` 和 `app_session_messages`，前端也在本机浏览器保存展示状态。电商管理页位于 `/ecommerce-admin`，需在 `backend/.env` 设置 `ECOMMERCE_ADMIN_TOKEN` 后才能操作商品和订单状态。模型使用外部大语言模型接口，未进行本地训练或微调。论文的模型正确率与响应时间须按下述评测脚本实测，不应预填结果。选题与改造说明见 [电商毕设改造方案](docs/ecommerce-thesis-plan.md)。
+
+### 电商功能使用
+
+1. 在 `backend/.env` 配置 MySQL、模型密钥和随机生成的 `ECOMMERCE_ADMIN_TOKEN`。首次启动后端时创建电商演示数据。
+2. 打开 `http://localhost:3000/analysis`，新建数据分析会话并选择内置电商数据集；可查询销售额、订单数、商品销量等。
+3. 打开 `http://localhost:3000/ecommerce-admin`，输入管理员口令后管理商品、查看订单并修改订单状态。已有订单明细的商品不能删除。
+
+### 效果测试
+
+先运行不依赖数据库与模型的参考查询测试：
+
+```powershell
+cd backend
+.\\venv\\Scripts\\python.exe -m unittest discover -s tests -p test_ecommerce_dataset.py
+```
+
+启动 MySQL 与后端并配置有效模型密钥后，运行完整 Text-to-SQL 评测：
+
+```powershell
+cd backend
+.\\venv\\Scripts\\python.exe -m eval.run_ecommerce_eval
+```
+
+脚本使用 `backend/eval/ecommerce_cases.json` 中的30 个问题，对比模型查询结果与参考 SQL，输出执行成功率、结果正确率、平均耗时，并写入 `backend/eval/ecommerce_results.json`。测试结果受模型、数据和运行环境影响；提交论文时记录模型名称、运行日期、样本量及失败案例。
+
+---
+
 # Data Agent 智能问数与经营分析平台
 
 面向业务人员的 Data Agent：用自然语言完成智能问数与经营分析。统一入口经意图路由与一次性规划（Planner）调度 Text-to-SQL / 日志诊断，结合 MCP、LLM 与 SSE 流式交互，输出可解释结论与执行轨迹。

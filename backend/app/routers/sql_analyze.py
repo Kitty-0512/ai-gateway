@@ -235,6 +235,41 @@ async def get_default_datasets():
     return {"dataset_ids": ids, "datasets": meta}
 
 
+@router.get("/ecommerce-datasets")
+async def get_ecommerce_datasets():
+    """返回内置电商合成数据集：商品、订单与订单明细。"""
+    from app.services.sql.seed_ecommerce_data import (
+        BUILTIN_ECOMMERCE_DATASETS,
+        ensure_ecommerce_builtin_datasets,
+        get_ecommerce_dataset_ids,
+    )
+
+    ids = get_ecommerce_dataset_ids()
+    if len(ids) < len(BUILTIN_ECOMMERCE_DATASETS):
+        ids = ensure_ecommerce_builtin_datasets()
+    if len(ids) < len(BUILTIN_ECOMMERCE_DATASETS):
+        raise HTTPException(status_code=503, detail="电商数据集不可用，请检查 MySQL 连接")
+
+    meta = []
+    db = get_db_sync()
+    try:
+        for spec in BUILTIN_ECOMMERCE_DATASETS.values():
+            row = db.execute(text(
+                "SELECT id, table_name, row_count FROM datasets "
+                "WHERE file_name = :name AND status = 1 LIMIT 1"
+            ), {"name": spec["file_name"]}).fetchone()
+            if row:
+                meta.append({
+                    "dataset_id": int(row[0]),
+                    "table_name": row[1],
+                    "row_count": int(row[2]),
+                    "display_name": spec["display_name"],
+                })
+    finally:
+        db.close()
+    return {"dataset_ids": ids, "datasets": meta}
+
+
 @router.get("/health")
 async def health_check():
     """SQL 分析服务健康检查。"""

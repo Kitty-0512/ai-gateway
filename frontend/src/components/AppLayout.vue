@@ -10,6 +10,7 @@ const menuItems = [
   { path: '/',              label: '数据概览',    icon: 'DataBoard' },
   { path: '/analysis',      label: '分析中心',    icon: 'TrendCharts' },
   { path: '/sql-workspace', label: 'SQL 工作台',  icon: 'Document' },
+  { path: '/ecommerce-admin', label: '电商管理', icon: 'Goods' },
   { path: '/log-diagnosis', label: '日志诊断',    icon: 'Monitor' },
 ]
 </script>
