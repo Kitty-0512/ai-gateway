@@ -385,8 +385,18 @@ async def unified_chat_stream(payload: ChatRequest):
     session_id = sess["session_id"]
 
     async def producer():
+        user_text = body.get("question") or body.get("content") or ""
+        if user_text:
+            store.append_message(session_id, "user", str(user_text)[:12000])
         yield "session", {"session_id": session_id}
         async for event, data in run_stream(body):
+            if event == "result" and isinstance(data, dict):
+                answer = data.get("answer") or data.get("result") or ""
+                if answer:
+                    store.append_message(
+                        session_id, "assistant",
+                        answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False, default=str),
+                    )
             yield event, data
 
     return StreamingResponse(
