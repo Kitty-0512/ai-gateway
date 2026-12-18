@@ -4,7 +4,31 @@
 
 启动 MySQL 后，后端首次启动会生成合成的电商演示数据。在「新建会话 → 数据分析」中选择「使用内置电商演示数据集」，即可尝试“最近 30 天每天的销售额趋势如何”“哪些商品销量最高”等问题。接口 `GET /api/sql/ecommerce-datasets` 返回三个数据集的 ID。具体数据库与模型环境变量仍按下文配置。
 
-**实现边界：**当前查询历史中的会话仍主要保存在内存中，服务重启后不能保证保留。模型使用外部大语言模型接口，未进行本地训练或微调。完整的电商后台管理、用户管理和性能实验尚未完成；论文摘要中的效果结论应以实际测试数据为准。选题与后续改造步骤见 [电商毕设改造方案](docs/ecommerce-thesis-plan.md)。
+**当前范围：**配置 MySQL 后，统一问数会话及消息会写入 `app_sessions` 和 `app_session_messages`，前端也在本机浏览器保存展示状态。电商管理页位于 `/ecommerce-admin`，需在 `backend/.env` 设置 `ECOMMERCE_ADMIN_TOKEN` 后才能操作商品和订单状态。模型使用外部大语言模型接口，未进行本地训练或微调。论文的模型正确率与响应时间须按下述评测脚本实测，不应预填结果。选题与改造说明见 [电商毕设改造方案](docs/ecommerce-thesis-plan.md)。
+
+### 电商功能使用
+
+1. 在 `backend/.env` 配置 MySQL、模型密钥和随机生成的 `ECOMMERCE_ADMIN_TOKEN`。首次启动后端时创建电商演示数据。
+2. 打开 `http://localhost:3000/analysis`，新建数据分析会话并选择内置电商数据集；可查询销售额、订单数、商品销量等。
+3. 打开 `http://localhost:3000/ecommerce-admin`，输入管理员口令后管理商品、查看订单并修改订单状态。已有订单明细的商品不能删除。
+
+### 效果测试
+
+先运行不依赖数据库与模型的参考查询测试：
+
+```powershell
+cd backend
+.\\venv\\Scripts\\python.exe -m unittest discover -s tests -p test_ecommerce_dataset.py
+```
+
+启动 MySQL 与后端并配置有效模型密钥后，运行完整 Text-to-SQL 评测：
+
+```powershell
+cd backend
+.\\venv\\Scripts\\python.exe -m eval.run_ecommerce_eval
+```
+
+脚本使用 `backend/eval/ecommerce_cases.json` 中的八个问题，对比模型查询结果与参考 SQL，输出执行成功率、结果正确率、平均耗时，并写入 `backend/eval/ecommerce_results.json`。测试结果受模型、数据和运行环境影响；提交论文时记录模型名称、运行日期、样本量及失败案例。
 
 ---
 
