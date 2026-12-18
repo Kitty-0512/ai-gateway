@@ -22,6 +22,12 @@ export async function unifiedChat(payload) {
   return res.json()
 }
 
+export async function fetchEcommerceDatasets() {
+  const res = await fetch(`${API_BASE}/sql/ecommerce-datasets`)
+  if (!res.ok) throw new Error('加载电商数据集失败')
+  return res.json()
+}
+
 export async function fetchDefaultDatasets() {
   const res = await fetch(`${API_BASE}/sql/default-datasets`)
   if (!res.ok) {
