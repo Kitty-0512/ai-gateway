@@ -98,6 +98,24 @@ async def lifespan(app: FastAPI):
                     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
             """))
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS app_sessions (
+                    session_id VARCHAR(32) PRIMARY KEY,
+                    mode VARCHAR(20) NOT NULL,
+                    created_at VARCHAR(40) NOT NULL,
+                    meta_json TEXT NOT NULL
+                )
+            """))
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS app_session_messages (
+                    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                    session_id VARCHAR(32) NOT NULL,
+                    role VARCHAR(20) NOT NULL,
+                    content LONGTEXT NOT NULL,
+                    created_at VARCHAR(40) NOT NULL,
+                    INDEX idx_session_message (session_id, id)
+                )
+            """))
             db.commit()
             db.close()
             logger.info("  元数据表: ✅ 已就绪 (datasets, conversations, messages)")
