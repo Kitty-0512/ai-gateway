@@ -654,16 +654,16 @@ const lastAssistantMsg = computed(() => {
               <path d="M5.64 5.64l2.83 2.83m7.07 7.07l2.83 2.83M5.64 18.36l2.83-2.83m7.07-7.07l2.83-2.83"/>
             </svg>
           </div>
-          <h2>用中文查询电商经营数据</h2>
-          <p>查询订单、商品、销售额和退款情况，并查看 SQL、表格与图表</p>
+          <h2>订单、商品与销售分析</h2>
+          <p>选择数据集，输入问题，查看查询结果与图表</p>
           <div class="empty-actions">
             <el-button type="primary" @click="showNewDialog = true">
               <el-icon><Plus /></el-icon>
-              使用演示数据开始查询
+              开始查询
             </el-button>
           </div>
           <div class="example-questions">
-            <span>可以这样提问</span>
+            <span>常用问题</span>
             <button type="button" @click="startWithQuestion('最近 30 天每天的销售额是多少？')">最近 30 天每天的销售额是多少？</button>
             <button type="button" @click="startWithQuestion('哪些商品销量最高？')">哪些商品销量最高？</button>
             <button type="button" @click="startWithQuestion('各类目的销售额对比')">各类目的销售额对比</button>

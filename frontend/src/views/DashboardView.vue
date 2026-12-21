@@ -52,7 +52,7 @@ const statCards = computed(() => [
         <h1 class="dashboard-title">电商经营工作台</h1>
         <p class="dashboard-subtitle">订单与商品数据实时汇总 · 演示数据</p>
       </div>
-      <el-button type="primary" @click="router.push('/analysis')">用中文提问</el-button>
+      <el-button type="primary" @click="router.push('/analysis')">新建查询</el-button>
     </div>
     <el-alert v-if="error" :title="error" type="error" :closable="false" class="overview-error" />
 
@@ -132,8 +132,8 @@ const statCards = computed(() => [
           <div class="action-grid">
             <button class="action-btn" @click="router.push('/analysis')">
               <el-icon :size="22"><TrendCharts /></el-icon>
-              <span class="action-label">开始智能查询</span>
-              <span class="action-desc">用中文查询订单，查看 SQL 和图表</span>
+              <span class="action-label">查询订单数据</span>
+              <span class="action-desc">输入问题，查看查询结果和图表</span>
             </button>
             <button class="action-btn" @click="router.push('/ecommerce-admin')">
               <el-icon :size="22"><Goods /></el-icon>
