@@ -70,6 +70,7 @@ class Settings(BaseSettings):
     mysql_user: str = "analyzer"
     mysql_password: str = ""
     mysql_database: str = "ai_analyzer"
+    ecommerce_admin_token: str = ""
     # 托管数据库（TiDB Cloud / Aiven / PlanetScale 等）通常强制 TLS
     mysql_ssl_enabled: bool = False
     mysql_ssl_ca: str = ""                   # 留空则使用 certifi 内置根证书
@@ -121,7 +122,7 @@ class Settings(BaseSettings):
 
     @property
     def llm_configured(self) -> bool:
-        return bool(self.openai_api_key.strip())
+        return bool(self.openai_api_key.strip()) and self.openai_api_key.strip() != "sk-your-key-here"
 
     @property
     def database_url(self) -> str:

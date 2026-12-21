@@ -244,9 +244,13 @@ async def get_ecommerce_datasets():
         get_ecommerce_dataset_ids,
     )
 
-    ids = get_ecommerce_dataset_ids()
-    if len(ids) < len(BUILTIN_ECOMMERCE_DATASETS):
-        ids = ensure_ecommerce_builtin_datasets()
+    try:
+        ids = get_ecommerce_dataset_ids()
+        if len(ids) < len(BUILTIN_ECOMMERCE_DATASETS):
+            ids = ensure_ecommerce_builtin_datasets()
+    except Exception as exc:
+        logger.warning("电商数据集读取失败: %s", exc)
+        raise HTTPException(status_code=503, detail="电商数据库不可用，请检查 MySQL 连接和账号权限") from exc
     if len(ids) < len(BUILTIN_ECOMMERCE_DATASETS):
         raise HTTPException(status_code=503, detail="电商数据集不可用，请检查 MySQL 连接")
 

@@ -4,6 +4,8 @@
 
 启动 MySQL 后，后端首次启动会生成合成的电商演示数据。在「新建会话 → 数据分析」中选择「使用内置电商演示数据集」，即可尝试“最近 30 天每天的销售额趋势如何”“哪些商品销量最高”等问题。接口 `GET /api/sql/ecommerce-datasets` 返回三个数据集的 ID。具体数据库与模型环境变量仍按下文配置。
 
+**启动前先配置 `backend/.env`：**从 `.env.example` 复制后，把 `MYSQL_USER`、`MYSQL_PASSWORD` 换成已在本机 MySQL 创建且对 `ai_analyzer` 有权限的真实账号。`your-mysql-password` 和 `sk-your-key-here` 都只是占位符。`/api/health/live` 只说明进程存活；访问 `/api/health/ready` 并看到 `status: ready`，才表示电商数据表可用。自然语言问数还需有效的 `OPENAI_API_KEY`。
+
 **当前范围：**配置 MySQL 后，统一问数会话及消息会写入 `app_sessions` 和 `app_session_messages`，前端也在本机浏览器保存展示状态。电商管理页位于 `/ecommerce-admin`，需在 `backend/.env` 设置 `ECOMMERCE_ADMIN_TOKEN` 后才能操作商品和订单状态。模型使用外部大语言模型接口，未进行本地训练或微调。论文的模型正确率与响应时间须按下述评测脚本实测，不应预填结果。选题与改造说明见 [电商毕设改造方案](docs/ecommerce-thesis-plan.md)。
 
 ### 电商功能使用

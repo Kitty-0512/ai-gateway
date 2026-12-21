@@ -443,6 +443,26 @@ async def health_live():
     return {"status": "ok"}
 
 
+@app.get("/api/health/ready")
+async def health_ready():
+    """检查电商问数所需的 MySQL 与三张演示数据表。"""
+    from sqlalchemy import text
+    from app.services.sql.db_utils import get_db_sync
+
+    try:
+        db = get_db_sync()
+        try:
+            tables = ["ds_ec_products", "ds_ec_orders", "ds_ec_order_items"]
+            counts = {name: int(db.execute(text(f"SELECT COUNT(*) FROM `{name}`")).scalar() or 0)
+                      for name in tables}
+        finally:
+            db.close()
+    except Exception as exc:
+        logger.warning("电商服务未就绪: %s", exc)
+        raise HTTPException(status_code=503, detail="电商数据库未就绪，请检查 MySQL 连接和数据表") from exc
+    return {"status": "ready", "tables": counts}
+
+
 # ---- 服务信息 & 异常处理 ----
 
 @app.get("/api/info")
