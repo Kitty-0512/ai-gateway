@@ -6,13 +6,13 @@ import { uploadSqlFile, fetchEcommerceDatasets } from '@/api/client'
 const emit = defineEmits(['start'])
 const visible = defineModel('visible', { type: Boolean, default: false })
 
-const tool = ref('log')
+const tool = ref('sql')
 const text = ref('')
 const file = ref(null)
 const fileText = ref('')
 const dragging = ref(false)
 const submitting = ref(false)
-const useBuiltinEcommerce = ref(false)
+const useBuiltinEcommerce = ref(true)
 const builtinInfo = ref(null)
 
 const acceptExtensions = computed(() =>
@@ -68,7 +68,7 @@ function resetForm() {
   text.value = ''
   file.value = null
   fileText.value = ''
-  useBuiltinEcommerce.value = false
+  useBuiltinEcommerce.value = true
   builtinInfo.value = null
   visible.value = false
 }
@@ -78,7 +78,7 @@ function changeTool(nextTool) {
   file.value = null
   fileText.value = ''
   text.value = ''
-  useBuiltinEcommerce.value = false
+  useBuiltinEcommerce.value = nextTool === 'sql'
   builtinInfo.value = null
 }
 
@@ -195,7 +195,7 @@ function selectBuiltinEcommerce() {
 <template>
   <el-dialog
     v-model="visible"
-    title="新建会话"
+    title="开始电商数据查询"
     width="520px"
     :close-on-click-modal="false"
     destroy-on-close

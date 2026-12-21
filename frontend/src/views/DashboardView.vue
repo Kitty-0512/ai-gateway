@@ -1,24 +1,32 @@
 <script setup>
+import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useSessionStore } from '@/store/sessions'
 
 const router = useRouter()
 const store = useSessionStore()
 
-const statCards = [
-  { label: '分析任务',  value: store.totalSessions,     icon: 'DataBoard',   color: '#2563eb' },
-  { label: '查询记录',  value: store.sqlQueryCount,     icon: 'TrendCharts', color: '#059669' },
-  { label: '诊断报告',  value: store.logDiagnosisCount, icon: 'Monitor',     color: '#d97706' },
-  { label: '数据集',    value: store.datasetCount,      icon: 'Document',    color: '#7c3aed' },
-]
+const tableCounts = ref({ ds_ec_products: 0, ds_ec_orders: 0, ds_ec_order_items: 0 })
+onMounted(async () => {
+  try {
+    const response = await fetch('/api/health/ready')
+    if (response.ok) tableCounts.value = (await response.json()).tables
+  } catch { /* 数据库未就绪时保持零值 */ }
+})
+const statCards = computed(() => [
+  { label: '商品', value: tableCounts.value.ds_ec_products, icon: 'Goods', color: '#2563eb' },
+  { label: '订单', value: tableCounts.value.ds_ec_orders, icon: 'Tickets', color: '#059669' },
+  { label: '订单明细', value: tableCounts.value.ds_ec_order_items, icon: 'Document', color: '#d97706' },
+  { label: '本机查询会话', value: store.sqlSessions.length, icon: 'TrendCharts', color: '#7c3aed' },
+])
 </script>
 
 <template>
   <div class="dashboard">
     <div class="dashboard-header">
       <div>
-        <h1 class="dashboard-title">Data Agent 控制台</h1>
-        <p class="dashboard-subtitle">面向业务人员的智能问数与经营分析</p>
+        <h1 class="dashboard-title">电商经营数据概览</h1>
+        <p class="dashboard-subtitle">使用中文提问，查看订单、商品与销售数据</p>
       </div>
     </div>
 
@@ -48,7 +56,7 @@ const statCards = [
         </div>
         <div class="card-body">
           <div v-if="store.recentSessions.length === 0" class="card-empty">
-            暂无分析记录，创建第一个分析任务或上传日志开始使用。
+            暂无查询记录，进入智能查询即可使用内置电商演示数据。
           </div>
           <div
             v-for="s in store.recentSessions"
@@ -79,13 +87,13 @@ const statCards = [
           <div class="action-grid">
             <button class="action-btn" @click="router.push('/analysis')">
               <el-icon :size="22"><TrendCharts /></el-icon>
-              <span class="action-label">新建分析</span>
-              <span class="action-desc">上传数据，生成 SQL，可视化结果</span>
+              <span class="action-label">开始智能查询</span>
+              <span class="action-desc">用中文查询订单，查看 SQL 和图表</span>
             </button>
-            <button class="action-btn" @click="router.push('/log-diagnosis')">
-              <el-icon :size="22"><Monitor /></el-icon>
-              <span class="action-label">日志诊断</span>
-              <span class="action-desc">上传日志，检测异常，获取解决方案</span>
+            <button class="action-btn" @click="router.push('/ecommerce-admin')">
+              <el-icon :size="22"><Goods /></el-icon>
+              <span class="action-label">管理电商数据</span>
+              <span class="action-desc">维护商品、查看订单与状态</span>
             </button>
             <button class="action-btn" @click="router.push('/sql-workspace')">
               <el-icon :size="22"><Document /></el-icon>

@@ -599,7 +599,7 @@ const lastAssistantMsg = computed(() => {
 
         <div v-if="store.sessions.length === 0" class="empty-sessions">
           <p>暂无会话</p>
-          <p class="sub">创建新会话以开始数据分析或日志诊断</p>
+          <p class="sub">点击右上角 +，选择内置电商数据开始查询</p>
         </div>
       </div>
 
@@ -643,17 +643,19 @@ const lastAssistantMsg = computed(() => {
               <path d="M5.64 5.64l2.83 2.83m7.07 7.07l2.83 2.83M5.64 18.36l2.83-2.83m7.07-7.07l2.83-2.83"/>
             </svg>
           </div>
-          <h2>Data Agent 分析中心</h2>
-          <p>面向业务人员的智能问数与经营分析</p>
+          <h2>用中文查询电商经营数据</h2>
+          <p>查询订单、商品、销售额和退款情况，并查看 SQL、表格与图表</p>
           <div class="empty-actions">
             <el-button type="primary" @click="showNewDialog = true">
               <el-icon><Plus /></el-icon>
-              新建分析
+              使用演示数据开始查询
             </el-button>
-            <el-button @click="$router.push('/log-diagnosis')">
-              <el-icon><Upload /></el-icon>
-              上传日志
-            </el-button>
+          </div>
+          <div class="example-questions">
+            <span>可以这样提问</span>
+            <button type="button" @click="showNewDialog = true">最近 30 天每天的销售额是多少？</button>
+            <button type="button" @click="showNewDialog = true">哪些商品销量最高？</button>
+            <button type="button" @click="showNewDialog = true">各类目的销售额对比</button>
           </div>
         </div>
 
@@ -1003,6 +1005,29 @@ const lastAssistantMsg = computed(() => {
   gap: 10px;
   margin-top: 8px;
 }
+.example-questions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  max-width: 720px;
+}
+.example-questions span {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.example-questions button {
+  border: 1px solid #dbe4f0;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px 14px;
+  color: #334155;
+  cursor: pointer;
+}
+.example-questions button:hover { border-color: #3b82f6; color: #2563eb; }
 
 /* ── Pipeline Body ── */
 .pipeline-body {

@@ -7,11 +7,10 @@ const route = useRoute()
 const activeMenu = computed(() => route.path)
 
 const menuItems = [
-  { path: '/',              label: '数据概览',    icon: 'DataBoard' },
-  { path: '/analysis',      label: '分析中心',    icon: 'TrendCharts' },
+  { path: '/',              label: '经营概览',    icon: 'DataBoard' },
+  { path: '/analysis',      label: '智能查询',    icon: 'TrendCharts' },
   { path: '/sql-workspace', label: 'SQL 工作台',  icon: 'Document' },
-  { path: '/ecommerce-admin', label: '电商管理', icon: 'Goods' },
-  { path: '/log-diagnosis', label: '日志诊断',    icon: 'Monitor' },
+  { path: '/ecommerce-admin', label: '数据管理', icon: 'Goods' },
 ]
 </script>
 
@@ -28,8 +27,8 @@ const menuItems = [
           </svg>
         </span>
         <div class="brand-copy">
-          <span class="brand-text">Data Agent</span>
-          <span class="brand-sub">智能问数与经营分析</span>
+          <span class="brand-text">电商智能问数</span>
+          <span class="brand-sub">订单 · 商品 · 销售分析</span>
         </div>
       </div>
 
