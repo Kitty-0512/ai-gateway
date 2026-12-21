@@ -19,16 +19,10 @@ const menuItems = [
     <!-- ═══ Sidebar ═══ -->
     <aside class="app-sidebar">
       <div class="sidebar-brand">
-        <span class="brand-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3"/>
-            <path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
-            <path d="M5.64 5.64l2.83 2.83m7.07 7.07l2.83 2.83M5.64 18.36l2.83-2.83m7.07-7.07l2.83-2.83"/>
-          </svg>
-        </span>
+        <span class="brand-icon">序</span>
         <div class="brand-copy">
-          <span class="brand-text">电商智能问数</span>
-          <span class="brand-sub">订单 · 商品 · 销售分析</span>
+          <span class="brand-text">商序</span>
+          <span class="brand-sub">COMMERCE INTELLIGENCE</span>
         </div>
       </div>
 
@@ -52,7 +46,7 @@ const menuItems = [
           <span class="status-dot" />
           <span class="status-text">系统运行中</span>
         </div>
-        <div class="version-text">v3.0.0</div>
+        <div class="version-text">DEMO</div>
       </div>
     </aside>
 
@@ -187,4 +181,21 @@ const menuItems = [
   overflow-y: auto;
   overflow-x: hidden;
 }
+
+/* Quiet product navigation */
+.app-layout { background: #f7f9f6; }
+.app-sidebar { width: 234px; background: #fdfefd; border-right-color: #e3e9e2; }
+.sidebar-brand { padding: 29px 21px 27px; gap: 11px; }
+.brand-icon { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 8px; background: #1c654b; color: #fff; font-family: Georgia, 'Noto Serif SC', serif; font-size: 18px; }
+.brand-text { color: #1d2c23; font-size: 17px; letter-spacing: .08em; }
+.brand-sub { color: #9ba99c; font-size: 8px; letter-spacing: .12em; white-space: nowrap; }
+.sidebar-menu { padding: 8px 12px; background: transparent; }
+.sidebar-menu :deep(.el-menu-item) { height: 43px; line-height: 43px; margin: 4px 0; padding-left: 13px !important; color: #6d7c70; font-size: 12px; border-radius: 6px; }
+.sidebar-menu :deep(.el-menu-item .el-icon) { font-size: 16px; margin-right: 12px; }
+.sidebar-menu :deep(.el-menu-item:hover) { background: #f0f4ee; color: #244433; }
+.sidebar-menu :deep(.el-menu-item.is-active) { color: #1d6a4d; background: #e9f2e9; font-weight: 650; }
+.sidebar-footer { border-top-color: #e9eee8; padding: 17px 21px; }
+.status-dot { background: #2c8966; }
+.status-text, .version-text { color: #93a098; font-size: 10px; }
+@media (max-width: 760px) { .app-sidebar { width: 64px; } .brand-copy, .sidebar-menu :deep(.el-menu-item span), .sidebar-footer { display: none; } .sidebar-brand { padding: 20px 14px; } .sidebar-menu { padding: 0 7px; } .sidebar-menu :deep(.el-menu-item) { padding: 0 14px !important; } .sidebar-menu :deep(.el-menu-item .el-icon) { margin: 0; } }
 </style>

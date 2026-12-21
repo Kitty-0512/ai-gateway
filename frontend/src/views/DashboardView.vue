@@ -22,8 +22,8 @@ function drawTrend() {
     xAxis: { type: 'category', boundaryGap: false, data: overview.value.trend.map((row) => row.day.slice(5)), axisLabel: { color: '#64748b' } },
     yAxis: { type: 'value', axisLabel: { color: '#64748b' }, splitLine: { lineStyle: { color: '#edf2f7' } } },
     series: [{ type: 'line', name: '销售额', smooth: true, showSymbol: false,
-      areaStyle: { color: 'rgba(37,99,235,.09)' }, lineStyle: { width: 3, color: '#2563eb' },
-      itemStyle: { color: '#2563eb' }, data: overview.value.trend.map((row) => row.sales_amount) }],
+      areaStyle: { color: 'rgba(39,131,99,.09)' }, lineStyle: { width: 3, color: '#278363' },
+      itemStyle: { color: '#278363' }, data: overview.value.trend.map((row) => row.sales_amount) }],
   })
 }
 onMounted(async () => {
@@ -49,12 +49,14 @@ const statCards = computed(() => [
   <div class="dashboard">
     <div class="dashboard-header">
       <div>
-        <h1 class="dashboard-title">电商经营工作台</h1>
-        <p class="dashboard-subtitle">订单与商品数据实时汇总 · 演示数据</p>
+        <div class="dashboard-eyebrow">COMMERCE / OVERVIEW</div>
+        <h1 class="dashboard-title">经营概览</h1>
+        <p class="dashboard-subtitle">查看订单与商品表现，发现值得继续追问的数据。</p>
       </div>
-      <el-button type="primary" @click="router.push('/analysis')">新建查询</el-button>
+      <el-button type="primary" @click="router.push('/analysis')">＋ 新建查询</el-button>
     </div>
     <el-alert v-if="error" :title="error" type="error" :closable="false" class="overview-error" />
+    <div class="data-source"><span class="data-source-dot"></span><strong>电商业务数据库</strong><span class="data-source-divider"></span><span>当前为演示数据</span><span class="data-source-end">订单 · 商品 · 销售</span></div>
 
     <!-- ═══ Stats ═══ -->
     <div class="stats-grid">
@@ -63,9 +65,7 @@ const statCards = computed(() => [
         :key="card.label"
         class="stat-card"
       >
-        <div class="stat-icon" :style="{ background: card.color + '15', color: card.color }">
-          <el-icon :size="20"><component :is="card.icon" /></el-icon>
-        </div>
+        <div class="stat-index">{{ String(statCards.indexOf(card) + 1).padStart(2, '0') }}</div>
         <div class="stat-info">
           <div class="stat-value">{{ card.value }}</div>
           <div class="stat-label">{{ card.label }}</div>
@@ -75,12 +75,12 @@ const statCards = computed(() => [
 
     <div class="insight-grid">
       <section class="dashboard-card insight-main">
-        <div class="card-header"><span>近 30 天销售趋势</span><small>仅统计已支付订单</small></div>
+        <div class="card-header"><span><em>SALES TREND</em>近 30 天销售走势</span><small>仅统计已支付订单</small></div>
         <div v-if="overview?.trend.length" ref="trendEl" class="trend-chart"></div>
         <div v-else class="card-empty">暂无可展示的销售数据</div>
       </section>
       <section class="dashboard-card insight-side">
-        <div class="card-header"><span>类目表现</span><small>按销售额排序</small></div>
+        <div class="card-header"><span><em>CATEGORY MIX</em>类目表现</span><small>按销售额排序</small></div>
         <div class="category-list">
           <div v-for="item in overview?.categories || []" :key="item.category" class="category-item">
             <div class="category-line"><strong>{{ item.category }}</strong><span>{{ currency(item.sales_amount) }}</span></div>
@@ -97,7 +97,7 @@ const statCards = computed(() => [
       <!-- Recent Tasks -->
       <div class="dashboard-card">
         <div class="card-header">
-          <span>最近任务</span>
+          <span><em>RECENT QUERIES</em>最近查询</span>
         </div>
         <div class="card-body">
           <div v-if="store.recentSessions.length === 0" class="card-empty">
@@ -126,7 +126,7 @@ const statCards = computed(() => [
       <!-- Quick Actions -->
       <div class="dashboard-card">
         <div class="card-header">
-          <span>快捷操作</span>
+          <span><em>EXPLORE</em>继续探索</span>
         </div>
         <div class="card-body">
           <div class="action-grid">
@@ -350,4 +350,52 @@ const statCards = computed(() => [
 .category-item small { display: block; color: #94a3b8; margin-top: 5px; }
 .metric-note { color: #94a3b8; font-size: 12px; margin: 10px 0 20px; }
 @media (max-width: 900px) { .insight-grid { grid-template-columns: 1fr; } }
+
+/* Editorial commerce dashboard */
+.dashboard { max-width: 1380px; padding: 46px clamp(24px, 4vw, 64px) 70px; }
+.dashboard-header { align-items: end; margin-bottom: 28px; }
+.dashboard-eyebrow, .card-header em { display: block; font-size: 10px; font-style: normal; font-weight: 700; letter-spacing: .16em; color: #8a9b8e; margin-bottom: 8px; }
+.dashboard-title { font-size: 36px; letter-spacing: -.045em; color: #202a26; line-height: 1.12; }
+.dashboard-subtitle { margin-top: 10px; color: #78847d; font-size: 13px; }
+.dashboard-header :deep(.el-button--primary) { height: 40px; background: #1d7055; border-color: #1d7055; padding: 0 18px; font-size: 12px; }
+.dashboard-header :deep(.el-button--primary:hover) { background: #15583f; border-color: #15583f; }
+.data-source { display: flex; align-items: center; gap: 9px; padding: 11px 14px; background: #f0f5f0; border: 1px solid #e2eae2; border-radius: 7px; margin-bottom: 20px; color: #829187; font-size: 11px; }
+.data-source strong { color: #345f49; font-weight: 600; }
+.data-source-dot { width: 7px; height: 7px; background: #278363; border-radius: 50%; }
+.data-source-divider { height: 13px; width: 1px; background: #cbd8cd; margin: 0 4px; }
+.data-source-end { margin-left: auto; }
+.stats-grid { gap: 0; margin-bottom: 20px; background: #fff; border: 1px solid #e5eae5; border-radius: 9px; overflow: hidden; }
+.stat-card { position: relative; display: block; border: 0; border-right: 1px solid #e5eae5; border-radius: 0; padding: 22px 24px 25px; min-height: 130px; }
+.stat-card:last-child { border-right: 0; }
+.stat-index { position: absolute; right: 23px; top: 21px; font: 12px Georgia, serif; color: #b8c4b9; }
+.stat-info { display: flex; flex-direction: column-reverse; }
+.stat-label { font-size: 12px; color: #718178; margin: 0 0 25px; }
+.stat-value { font-size: clamp(23px, 2.2vw, 31px); letter-spacing: -.045em; color: #202a26; font-weight: 650; }
+.insight-grid, .dashboard-grid { gap: 20px; }
+.insight-grid { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); margin: 0 0 20px; }
+.dashboard-card { border-color: #e5eae5; border-radius: 9px; }
+.dashboard-card .card-header { background: #fff; border: 0; padding: 24px 25px 14px; color: #26372e; font-size: 16px; }
+.insight-grid .card-header small { color: #9ca9a0; font-size: 11px; background: #f5f7f4; border: 1px solid #e9eee8; border-radius: 4px; padding: 6px 8px; }
+.trend-chart { height: 290px; }
+.category-list { padding: 11px 25px 22px; gap: 0; }
+.category-item { border-top: 1px solid #eff2ee; padding: 15px 0 10px; }
+.category-line { color: #34443a; margin-bottom: 10px; }
+.category-line strong { font-weight: 600; }
+.category-track { background: #edf2ed; height: 5px; }
+.category-track div { background: #278363; }
+.category-item small { color: #9ba89d; text-align: right; }
+.metric-note { color: #9ba89d; font-size: 11px; margin: -7px 0 20px; }
+.dashboard-card .card-body { padding: 0 25px 18px; }
+.recent-item { border-top: 1px solid #eff2ee; border-bottom: 0; padding: 15px 0; }
+.recent-title { color: #35463b; }
+.recent-item:hover .recent-title { color: #19735b; }
+.mode-tag.sql { background: #e8f2e9; color: #247452; }
+.action-grid { gap: 0; }
+.action-btn { border: 0; border-top: 1px solid #eff2ee; border-radius: 0; padding: 17px 0; color: #19735b; }
+.action-btn:hover { background: transparent; color: #14583f; }
+.action-label { color: #2f4035; font-size: 12px; }
+.action-desc { color: #9ba89d; font-size: 11px; }
+@media (max-width: 1000px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } .stat-card:nth-child(2) { border-right: 0; } .stat-card:nth-child(-n+2) { border-bottom: 1px solid #e5eae5; } }
+@media (max-width: 780px) { .dashboard { padding: 28px 18px 48px; } .dashboard-title { font-size: 28px; } .insight-grid, .dashboard-grid { grid-template-columns: 1fr; } }
+@media (max-width: 520px) { .dashboard-header { align-items: start; flex-direction: column; } .stats-grid { grid-template-columns: 1fr; } .stat-card { border-right: 0; border-bottom: 1px solid #e5eae5; } .stat-card:last-child { border-bottom: 0; } .data-source-end, .action-desc { display: none; } }
 </style>
