@@ -18,6 +18,12 @@ const store = useSessionStore()
 // ── Session selector ──
 const showNewDialog = ref(false)
 const showSessionList = ref(true)
+const suggestedQuestion = ref('')
+
+function startWithQuestion(question) {
+  suggestedQuestion.value = question
+  showNewDialog.value = true
+}
 
 // ── Input ──
 const input = ref('')
@@ -147,6 +153,11 @@ function onNewSession(payload = {}) {
     store.addMessage(session.id, 'assistant', payload.welcomeMessage, {
       tool: payload.tool || '',
     })
+  }
+
+  if (suggestedQuestion.value && payload.tool === 'sql') {
+    input.value = suggestedQuestion.value
+    suggestedQuestion.value = ''
   }
 
   if (payload.pendingSend) {
@@ -653,9 +664,9 @@ const lastAssistantMsg = computed(() => {
           </div>
           <div class="example-questions">
             <span>可以这样提问</span>
-            <button type="button" @click="showNewDialog = true">最近 30 天每天的销售额是多少？</button>
-            <button type="button" @click="showNewDialog = true">哪些商品销量最高？</button>
-            <button type="button" @click="showNewDialog = true">各类目的销售额对比</button>
+            <button type="button" @click="startWithQuestion('最近 30 天每天的销售额是多少？')">最近 30 天每天的销售额是多少？</button>
+            <button type="button" @click="startWithQuestion('哪些商品销量最高？')">哪些商品销量最高？</button>
+            <button type="button" @click="startWithQuestion('各类目的销售额对比')">各类目的销售额对比</button>
           </div>
         </div>
 
