@@ -118,5 +118,30 @@
   {
     "question": "每个商品的支付订单数是多少",
     "reference_sql": "SELECT p.product_name, COUNT(DISTINCT o.order_id) AS order_count FROM ds_ec_products p JOIN ds_ec_order_items i ON p.product_id = i.product_id JOIN ds_ec_orders o ON i.order_id = o.order_id WHERE o.status = 'paid' GROUP BY p.product_id, p.product_name ORDER BY p.product_name"
+  },
+  {
+    "question": "一共卖了多少钱？",
+    "reference_sql": "SELECT ROUND(SUM(paid_amount), 2) AS value FROM ds_ec_orders WHERE status = 'paid'",
+    "style": "colloquial"
+  },
+  {
+    "question": "成交了多少单？",
+    "reference_sql": "SELECT COUNT(*) AS value FROM ds_ec_orders WHERE status = 'paid'",
+    "style": "colloquial"
+  },
+  {
+    "question": "哪些商品卖得最好？",
+    "reference_sql": "SELECT p.product_name, SUM(i.quantity) AS units_sold FROM ds_ec_order_items i JOIN ds_ec_orders o ON i.order_id = o.order_id JOIN ds_ec_products p ON i.product_id = p.product_id WHERE o.status = 'paid' GROUP BY p.product_id, p.product_name ORDER BY units_sold DESC, p.product_name LIMIT 3",
+    "style": "colloquial"
+  },
+  {
+    "question": "每单平均花多少钱？",
+    "reference_sql": "SELECT ROUND(SUM(paid_amount) / NULLIF(COUNT(*), 0), 2) AS value FROM ds_ec_orders WHERE status = 'paid'",
+    "style": "colloquial"
+  },
+  {
+    "question": "各类目分别卖了多少钱？",
+    "reference_sql": "SELECT p.category, ROUND(SUM(i.line_amount), 2) AS sales_amount FROM ds_ec_order_items i JOIN ds_ec_orders o ON i.order_id = o.order_id JOIN ds_ec_products p ON i.product_id = p.product_id WHERE o.status = 'paid' GROUP BY p.category ORDER BY p.category",
+    "style": "colloquial"
   }
 ]

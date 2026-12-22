@@ -5,15 +5,18 @@ import json
 import os
 import time
 import urllib.request
+import http.cookiejar
 from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import text
 
 from app.services.sql.db_utils import get_db_sync
+from app.core.config import get_settings
 
 BASE = os.getenv("EVAL_API_BASE", "http://127.0.0.1:8000")
 CASES = json.loads((Path(__file__).parent / "ecommerce_cases.json").read_text(encoding="utf-8"))
+OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
 
 def normalize(rows):
@@ -37,11 +40,17 @@ def request_json(path, payload=None):
         headers={"Content-Type": "application/json"},
         method="GET" if data is None else "POST",
     )
-    with urllib.request.urlopen(req, timeout=120) as response:
+    with OPENER.open(req, timeout=120) as response:
         return json.load(response)
 
 
 def main():
+    settings = get_settings()
+    role = "analyst" if settings.ecommerce_analyst_password else "admin"
+    password = settings.ecommerce_analyst_password or settings.ecommerce_admin_token
+    if not password:
+        raise RuntimeError("请先在 backend/.env 配置登录密码")
+    request_json("/api/auth/login", {"role": role, "password": password})
     datasets = request_json("/api/sql/ecommerce-datasets")
     ids = datasets["dataset_ids"]
     if len(ids) != 3:
@@ -61,23 +70,32 @@ def main():
                 success = bool(output.get("sql")) and isinstance(actual, list)
                 correct = success and normalize(actual) == normalize(expected)
                 records.append({
-                    "question": case["question"], "execution_success": success,
+                    "question": case["question"], "style": case.get("style", "standard"), "execution_success": success,
                     "result_correct": correct, "elapsed_ms": elapsed_ms,
                     "generated_sql": output.get("sql"),
                 })
             except Exception as exc:
                 records.append({
-                    "question": case["question"], "execution_success": False,
+                    "question": case["question"], "style": case.get("style", "standard"), "execution_success": False,
                     "result_correct": False, "error": str(exc),
                 })
     finally:
         db.close()
     total = len(records)
+    style_summary = {}
+    for style in {x["style"] for x in records}:
+        subset = [x for x in records if x["style"] == style]
+        style_summary[style] = {
+            "case_count": len(subset),
+            "execution_success_rate": sum(x["execution_success"] for x in subset) / len(subset),
+            "result_accuracy": sum(x["result_correct"] for x in subset) / len(subset),
+        }
     summary = {
         "case_count": total,
         "execution_success_rate": sum(x["execution_success"] for x in records) / total,
         "result_accuracy": sum(x["result_correct"] for x in records) / total,
         "mean_latency_ms": round(sum(x.get("elapsed_ms", 0) for x in records) / total, 1),
+        "by_style": style_summary,
         "results": records,
     }
     out = Path(__file__).parent / "ecommerce_results.json"

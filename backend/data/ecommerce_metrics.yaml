@@ -24,12 +24,22 @@ aliases:
   销售额: sales_amount
   营业额: sales_amount
   GMV: sales_amount
+  一共卖了多少钱: sales_amount
+  卖了多少钱: sales_amount
+  收了多少钱: sales_amount
   订单数: order_count
   支付订单: order_count
+  成交了多少单: order_count
+  有多少单成交: order_count
   客单价: avg_order_value
+  每单平均花多少钱: avg_order_value
   销量: units_sold
   卖出多少件: units_sold
+  哪些卖得最好: units_sold
+  哪些商品卖得最好: units_sold
+  卖得最好的商品: units_sold
   退款率: refund_rate
+  退货占比: refund_rate
 phrase_rules:
   销售额最高:
     metric: sales_amount

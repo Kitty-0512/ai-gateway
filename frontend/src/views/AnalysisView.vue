@@ -658,9 +658,9 @@ const lastAssistantMsg = computed(() => {
           </div>
           <div class="example-questions">
             <span>试着问</span>
-            <button type="button" @click="startWithQuestion('最近 30 天每天的销售额是多少？')"><b>01</b> 最近 30 天每天的销售额是多少？ <i>↗</i></button>
-            <button type="button" @click="startWithQuestion('哪些商品销量最高？')"><b>02</b> 哪些商品销量最高？ <i>↗</i></button>
-            <button type="button" @click="startWithQuestion('各类目的销售额对比')"><b>03</b> 各类目的销售额对比 <i>↗</i></button>
+            <button type="button" @click="startWithQuestion('最近 30 天一共卖了多少钱？')"><b>01</b> 最近 30 天一共卖了多少钱？ <i>↗</i></button>
+            <button type="button" @click="startWithQuestion('哪些商品卖得最好？')"><b>02</b> 哪些商品卖得最好？ <i>↗</i></button>
+            <button type="button" @click="startWithQuestion('各类目分别卖了多少钱？')"><b>03</b> 各类目分别卖了多少钱？ <i>↗</i></button>
           </div>
         </div>
 

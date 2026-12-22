@@ -30,7 +30,7 @@ cd backend
 .\\venv\\Scripts\\python.exe -m eval.run_ecommerce_eval
 ```
 
-脚本使用 `backend/eval/ecommerce_cases.json` 中的30 个问题，对比模型查询结果与参考 SQL，输出执行成功率、结果正确率、平均耗时，并写入 `backend/eval/ecommerce_results.json`。测试结果受模型、数据和运行环境影响；提交论文时记录模型名称、运行日期、样本量及失败案例。
+脚本使用 `backend/eval/ecommerce_cases.json` 中的标准问法与口语化改写问题，对比模型查询结果与参考 SQL，输出总体及分组执行成功率、结果正确率和平均耗时，并写入 `backend/eval/ecommerce_results.json`。脚本会用 `backend/.env` 中配置的分析员或管理员密码登录；测试结果受模型、数据和运行环境影响，提交论文时应记录模型名称、运行日期、样本量及失败案例。
 
 ---
 
