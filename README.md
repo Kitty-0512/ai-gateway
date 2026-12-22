@@ -2,6 +2,8 @@
 
 本分支在原 Data Agent 项目中增加**电商订单问数演示**。前端为 Vue 3，后端为 FastAPI，MySQL 存储演示数据；通过现有 Text-to-SQL 链路查询电商商品、订单和订单明细，并展示表格、SQL 与图表。
 
+**双视角演示：**打开 `/` 即进入公开商城前台（`/shop`），可浏览商品、加入购物车。仅在本地 `backend/.env` 设置 `SHOP_DEMO_CHECKOUT_ENABLED=true` 后允许提交演示订单；订单写入同一 MySQL 业务表，登录后的 `/dashboard` 经营概览、`/ecommerce-admin` 订单管理与 `/analysis` 问数均可读取。演示结算直接记为已支付，不接入真实支付、配送或用户账户。线上默认关闭演示下单。
+
 启动 MySQL 后，后端首次启动会生成合成的电商演示数据。在「新建会话 → 数据分析」中选择「使用内置电商演示数据集」，即可尝试“最近 30 天每天的销售额趋势如何”“哪些商品销量最高”等问题。接口 `GET /api/sql/ecommerce-datasets` 返回三个数据集的 ID。具体数据库与模型环境变量仍按下文配置。
 
 **启动前先配置 `backend/.env`：**从 `.env.example` 复制后，把 `MYSQL_USER`、`MYSQL_PASSWORD` 换成已在本机 MySQL 创建且对 `ai_analyzer` 有权限的真实账号。`your-mysql-password` 和 `sk-your-key-here` 都只是占位符。`/api/health/live` 只说明进程存活；访问 `/api/health/ready` 并看到 `status: ready`，才表示电商数据表可用。自然语言问数还需有效的 `OPENAI_API_KEY`。

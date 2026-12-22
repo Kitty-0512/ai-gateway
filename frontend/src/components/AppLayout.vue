@@ -10,12 +10,13 @@ const router = useRouter()
 const activeMenu = computed(() => route.path)
 
 const menuItems = [
-  { path: '/',              label: '经营概览',    icon: 'DataBoard' },
+  { path: '/dashboard',     label: '经营概览',    icon: 'DataBoard' },
   { path: '/analysis',      label: '智能查询',    icon: 'TrendCharts' },
   { path: '/sql-workspace', label: 'SQL 工作台',  icon: 'Document' },
   { path: '/ecommerce-admin', label: '数据管理', icon: 'Goods' },
+  { path: '/shop', label: '演示商城', icon: 'Shop' },
 ]
-const visibleMenuItems = computed(() => menuItems.filter((item) => role.value === 'admin' || (role.value === 'analyst' && item.path !== '/ecommerce-admin') || item.path === '/'))
+const visibleMenuItems = computed(() => menuItems.filter((item) => role.value === 'admin' || item.path === '/shop' || item.path === '/dashboard' || (role.value === 'analyst' && item.path !== '/ecommerce-admin')))
 const roleName = computed(() => ({ admin: '管理员', analyst: '分析员', viewer: '访客' })[role.value] || '')
 async function signOut() { await logout(); router.replace('/login') }
 </script>

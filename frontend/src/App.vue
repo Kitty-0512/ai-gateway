@@ -1,5 +1,5 @@
 <template>
-  <router-view v-if="$route.path === '/login'" />
+  <router-view v-if="['/login', '/shop'].includes($route.path)" />
   <AppLayout v-else />
 </template>
 

@@ -73,6 +73,7 @@ class Settings(BaseSettings):
     ecommerce_admin_token: str = ""
     ecommerce_analyst_password: str = ""
     ecommerce_viewer_password: str = ""
+    shop_demo_checkout_enabled: bool = False
     # 托管数据库（TiDB Cloud / Aiven / PlanetScale 等）通常强制 TLS
     mysql_ssl_enabled: bool = False
     mysql_ssl_ca: str = ""                   # 留空则使用 certifi 内置根证书

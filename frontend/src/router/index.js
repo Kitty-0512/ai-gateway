@@ -2,9 +2,11 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { ensureAuth } from '@/auth'
 
 const routes = [
+  { path: '/', redirect: '/shop' },
+  { path: '/shop', name: 'Shop', component: () => import('@/views/ShopView.vue') },
   { path: '/login', name: 'Login', component: () => import('@/views/LoginView.vue') },
   {
-    path: '/',
+    path: '/dashboard',
     name: 'Dashboard',
     component: () => import('@/views/DashboardView.vue'),
   },
@@ -36,11 +38,12 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  if (to.path === '/shop') return true
   const role = await ensureAuth()
-  if (to.path === '/login') return role ? '/' : true
+  if (to.path === '/login') return role ? '/dashboard' : true
   if (!role) return '/login'
-  if (role === 'viewer' && to.path !== '/') return '/'
-  if (role !== 'admin' && to.path === '/ecommerce-admin') return '/'
+  if (role === 'viewer' && !['/dashboard', '/shop'].includes(to.path)) return '/dashboard'
+  if (role !== 'admin' && to.path === '/ecommerce-admin') return '/dashboard'
   return true
 })
 
