@@ -52,7 +52,7 @@ const toolColorMap = { sql: 'primary', log: 'success' }
 function buildPayload(userText) {
   const mode = store.currentSession?.meta?.selectedMode || undefined
   const payload = {
-    session_id: store.currentId,
+    session_id: store.currentSession?.meta?.serverSessionId || undefined,
     file_name: store.currentSession?.meta?.fileName || undefined,
     mode,
     dataset_ids: store.currentSession?.meta?.datasetIds || [],
@@ -120,6 +120,9 @@ async function sendRequest(payload, userMessage) {
     await unifiedChatStream(
       payload,
       {
+        session(data) {
+          if (data.session_id) store.setMeta(store.currentId, { serverSessionId: data.session_id })
+        },
         stage(data) {
           stageLabel.value = data.label || data.stage
           if (data.stage) trace.stages.push(data.stage)

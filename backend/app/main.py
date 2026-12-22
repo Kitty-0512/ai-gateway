@@ -33,7 +33,8 @@ from app.core.orchestrator import run_stream
 from app.core.router import resolve_tool
 from app.core.session_store import store
 from app.core.sse_utils import sse_event_generator
-from app.routers import log_diagnose, sql_analyze
+from app.routers import ecommerce_admin, ecommerce_overview, log_diagnose, sql_analyze, shop
+from app.core.auth import router as auth_router, role_from_request, allowed
 
 logging.basicConfig(
     level=logging.INFO,
@@ -98,9 +99,36 @@ async def lifespan(app: FastAPI):
                     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
                 )
             """))
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS app_sessions (
+                    session_id VARCHAR(32) PRIMARY KEY,
+                    mode VARCHAR(20) NOT NULL,
+                    created_at VARCHAR(40) NOT NULL,
+                    meta_json TEXT NOT NULL
+                )
+            """))
+            db.execute(text("""
+                CREATE TABLE IF NOT EXISTS app_session_messages (
+                    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                    session_id VARCHAR(32) NOT NULL,
+                    role VARCHAR(20) NOT NULL,
+                    content LONGTEXT NOT NULL,
+                    created_at VARCHAR(40) NOT NULL,
+                    INDEX idx_session_message (session_id, id)
+                )
+            """))
             db.commit()
             db.close()
             logger.info("  元数据表: ✅ 已就绪 (datasets, conversations, messages)")
+
+            # 内置电商合成数据集（商品、订单、订单明细）
+            try:
+                from app.services.sql.seed_ecommerce_data import ensure_ecommerce_builtin_datasets
+                ecommerce_ids = ensure_ecommerce_builtin_datasets()
+                if ecommerce_ids:
+                    logger.info("  内置电商数据集: ✅ dataset_ids=%s", ecommerce_ids)
+            except Exception as seed_exc:
+                logger.warning("  内置电商数据集: ⚠️ %s", seed_exc)
 
             # 内置 SEO 演示数据集（Site 流量 + 关键词排名）
             try:
@@ -185,6 +213,18 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/api/") and not (path.startswith("/api/auth/") or path.startswith("/api/health/") or path.startswith("/api/shop/")):
+        role = role_from_request(request)
+        if not role:
+            return JSONResponse({"detail": "请先登录"}, status_code=401)
+        if not allowed(role, path, request.method):
+            return JSONResponse({"detail": "当前角色无权执行此操作"}, status_code=403)
+        request.state.role = role
+    return await call_next(request)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
@@ -195,7 +235,11 @@ app.add_middleware(
 )
 
 # 注册子路由（保留专门的端点供直接调用）
+app.include_router(auth_router)
+app.include_router(shop.router)
 app.include_router(sql_analyze.router)
+app.include_router(ecommerce_admin.router)
+app.include_router(ecommerce_overview.router)
 app.include_router(log_diagnose.router)
 
 # ═══ MCP Server 暴露（#7） ═══
@@ -358,8 +402,18 @@ async def unified_chat_stream(payload: ChatRequest):
     session_id = sess["session_id"]
 
     async def producer():
+        user_text = body.get("question") or body.get("content") or ""
+        if user_text:
+            store.append_message(session_id, "user", str(user_text)[:12000])
         yield "session", {"session_id": session_id}
         async for event, data in run_stream(body):
+            if event == "result" and isinstance(data, dict):
+                answer = data.get("answer") or data.get("result") or ""
+                if answer:
+                    store.append_message(
+                        session_id, "assistant",
+                        answer if isinstance(answer, str) else json.dumps(answer, ensure_ascii=False, default=str),
+                    )
             yield event, data
 
     return StreamingResponse(
@@ -403,6 +457,26 @@ async def delete_session(session_id: str):
 async def health_live():
     """存活探针：不依赖 DB / MCP / LLM，只返回 ok。"""
     return {"status": "ok"}
+
+
+@app.get("/api/health/ready")
+async def health_ready():
+    """检查电商问数所需的 MySQL 与三张演示数据表。"""
+    from sqlalchemy import text
+    from app.services.sql.db_utils import get_db_sync
+
+    try:
+        db = get_db_sync()
+        try:
+            tables = ["ds_ec_products", "ds_ec_orders", "ds_ec_order_items"]
+            counts = {name: int(db.execute(text(f"SELECT COUNT(*) FROM `{name}`")).scalar() or 0)
+                      for name in tables}
+        finally:
+            db.close()
+    except Exception as exc:
+        logger.warning("电商服务未就绪: %s", exc)
+        raise HTTPException(status_code=503, detail="电商数据库未就绪，请检查 MySQL 连接和数据表") from exc
+    return {"status": "ready", "tables": counts}
 
 
 # ---- 服务信息 & 异常处理 ----

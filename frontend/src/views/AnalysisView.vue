@@ -18,6 +18,12 @@ const store = useSessionStore()
 // ── Session selector ──
 const showNewDialog = ref(false)
 const showSessionList = ref(true)
+const suggestedQuestion = ref('')
+
+function startWithQuestion(question) {
+  suggestedQuestion.value = question
+  showNewDialog.value = true
+}
 
 // ── Input ──
 const input = ref('')
@@ -120,6 +126,8 @@ async function handleDeleteSession(id, e) {
     await ElMessageBox.confirm('确定删除该会话？', '确认删除', {
       type: 'warning', confirmButtonText: '删除', cancelButtonText: '取消',
     })
+    const serverId = store.sessions.find((item) => item.id === id)?.meta?.serverSessionId
+    if (serverId) await fetch(`/api/sessions/${serverId}`, { method: 'DELETE' })
     store.remove(id)
   } catch { /* cancelled */ }
 }
@@ -145,6 +153,11 @@ function onNewSession(payload = {}) {
     store.addMessage(session.id, 'assistant', payload.welcomeMessage, {
       tool: payload.tool || '',
     })
+  }
+
+  if (suggestedQuestion.value && payload.tool === 'sql') {
+    input.value = suggestedQuestion.value
+    suggestedQuestion.value = ''
   }
 
   if (payload.pendingSend) {
@@ -182,7 +195,7 @@ function stageLabelText(key) {
 function buildPayload(userText) {
   const mode = store.currentSession?.meta?.selectedMode || undefined
   const payload = {
-    session_id: store.currentId,
+    session_id: store.currentSession?.meta?.serverSessionId || undefined,
     file_name: store.currentSession?.meta?.fileName || undefined,
     mode,
     dataset_ids: store.currentSession?.meta?.datasetIds || [],
@@ -238,6 +251,9 @@ async function sendRequest(payload, userMessage) {
     await unifiedChatStream(
       payload,
       {
+        session(data) {
+          if (data.session_id) store.setMeta(store.currentId, { serverSessionId: data.session_id })
+        },
         routing(data) {
           trace.tool = trace.tool || data.tool || ''
           trace.toolReason = trace.toolReason || data.reason || ''
@@ -560,7 +576,7 @@ const lastAssistantMsg = computed(() => {
     <!-- ═══ Session Sidebar ═══ -->
     <aside v-if="showSessionList" class="session-sidebar">
       <div class="session-sidebar-header">
-        <span class="session-sidebar-title">会话列表</span>
+        <span class="session-sidebar-title">查询记录</span>
         <el-button size="small" type="primary" @click="showNewDialog = true">
           <el-icon><Plus /></el-icon>
         </el-button>
@@ -594,7 +610,7 @@ const lastAssistantMsg = computed(() => {
 
         <div v-if="store.sessions.length === 0" class="empty-sessions">
           <p>暂无会话</p>
-          <p class="sub">创建新会话以开始数据分析或日志诊断</p>
+          <p class="sub">点击右上角 +，选择内置电商数据开始查询</p>
         </div>
       </div>
 
@@ -631,24 +647,20 @@ const lastAssistantMsg = computed(() => {
       <div ref="contentEl" class="pipeline-body">
         <!-- Empty -->
         <div v-if="!store.currentSession" class="empty-state">
-          <div class="empty-icon">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5">
-              <circle cx="12" cy="12" r="3"/>
-              <path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
-              <path d="M5.64 5.64l2.83 2.83m7.07 7.07l2.83 2.83M5.64 18.36l2.83-2.83m7.07-7.07l2.83-2.83"/>
-            </svg>
-          </div>
-          <h2>Data Agent 分析中心</h2>
-          <p>面向业务人员的智能问数与经营分析</p>
+          <div class="empty-eyebrow">ASK YOUR DATA / 01</div>
+          <h2>你想了解哪项业务数据？</h2>
+          <p>从订单、商品或销售表现开始。查询结果会展示对应的 SQL、数据明细与图表。</p>
           <div class="empty-actions">
             <el-button type="primary" @click="showNewDialog = true">
               <el-icon><Plus /></el-icon>
-              新建分析
+              开始查询
             </el-button>
-            <el-button @click="$router.push('/log-diagnosis')">
-              <el-icon><Upload /></el-icon>
-              上传日志
-            </el-button>
+          </div>
+          <div class="example-questions">
+            <span>试着问</span>
+            <button type="button" @click="startWithQuestion('最近 30 天一共卖了多少钱？')"><b>01</b> 最近 30 天一共卖了多少钱？ <i>↗</i></button>
+            <button type="button" @click="startWithQuestion('哪些商品卖得最好？')"><b>02</b> 哪些商品卖得最好？ <i>↗</i></button>
+            <button type="button" @click="startWithQuestion('各类目分别卖了多少钱？')"><b>03</b> 各类目分别卖了多少钱？ <i>↗</i></button>
           </div>
         </div>
 
@@ -998,6 +1010,29 @@ const lastAssistantMsg = computed(() => {
   gap: 10px;
   margin-top: 8px;
 }
+.example-questions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+  max-width: 720px;
+}
+.example-questions span {
+  width: 100%;
+  text-align: center;
+  font-size: 12px;
+  color: #94a3b8;
+}
+.example-questions button {
+  border: 1px solid #dbe4f0;
+  border-radius: 8px;
+  background: #fff;
+  padding: 10px 14px;
+  color: #334155;
+  cursor: pointer;
+}
+.example-questions button:hover { border-color: #3b82f6; color: #2563eb; }
 
 /* ── Pipeline Body ── */
 .pipeline-body {
@@ -1274,4 +1309,41 @@ const lastAssistantMsg = computed(() => {
 .query-input :deep(.el-input__wrapper) {
   padding-right: 8px;
 }
+
+/* Commerce query workspace */
+.analysis-page { background: #f7f9f6; }
+.session-sidebar { width: 238px; background: #fdfefd; border-right-color: #e3e9e2; }
+.session-sidebar-header { padding: 22px 18px 17px; }
+.session-sidebar-title { color: #687a6d; font-size: 11px; letter-spacing: .08em; }
+.session-sidebar-header :deep(.el-button--primary) { background: #1d7055; border-color: #1d7055; }
+.session-list { padding: 0 9px; }
+.session-item { border-radius: 6px; padding: 11px 10px; }
+.session-item:hover { background: #f1f5ef; }
+.session-item.active { background: #eaf2e9; }
+.session-title { color: #35473b; font-size: 12px; }
+.mode-badge.sql { color: #257354; background: #e3efe4; }
+.pipeline-main { background: #f7f9f6; }
+.pipeline-header { padding: 15px 24px; border-bottom-color: #e5eae5; }
+.pipeline-body { padding: 25px clamp(20px, 4vw, 60px); }
+.empty-state { height: auto; min-height: 100%; max-width: 760px; margin: 0 auto; padding: clamp(55px, 9vh, 112px) 0 45px; display: block; color: #728075; }
+.empty-eyebrow { color: #8d9f90; font-size: 10px; font-weight: 700; letter-spacing: .17em; margin-bottom: 19px; }
+.empty-state h2 { color: #1e3024; font-family: Georgia, 'Noto Serif SC', serif; font-size: clamp(28px, 3vw, 40px); font-weight: 500; letter-spacing: -.03em; margin: 0 0 16px; }
+.empty-state p { max-width: 500px; font-size: 13px; color: #819085; line-height: 1.8; }
+.empty-actions { margin-top: 30px; }
+.empty-actions :deep(.el-button--primary) { background: #1d7055; border-color: #1d7055; height: 40px; padding: 0 19px; font-size: 12px; }
+.empty-actions :deep(.el-button--primary:hover) { background: #15583f; border-color: #15583f; }
+.example-questions { display: block; max-width: 630px; margin-top: 74px; }
+.example-questions span { display: block; text-align: left; color: #8d9f90; font-size: 11px; letter-spacing: .08em; margin-bottom: 14px; }
+.example-questions button { display: flex; align-items: center; width: 100%; gap: 18px; padding: 16px 2px; border: 0; border-top: 1px solid #dde7dc; border-radius: 0; background: transparent; color: #344a3a; font-size: 13px; text-align: left; }
+.example-questions button:last-child { border-bottom: 1px solid #dde7dc; }
+.example-questions button:hover { color: #157351; border-color: #b9d2be; }
+.example-questions button b { color: #9aac9d; font: 11px Georgia, serif; }
+.example-questions button i { margin-left: auto; font-size: 15px; font-style: normal; color: #8ca994; }
+.request-card,.pipeline-card,.sql-card,.content-card,.result-card,.streaming-card { border-color: #e2e9e2; border-radius: 8px; box-shadow: none; }
+.request-card { border-left: 3px solid #267457; }
+.request-label,.pipeline-step.running { color: #267457; }
+.card-header { background: #f9fbf8; border-bottom-color: #e5ebe5; }
+.pipeline-input { background: #f7f9f6; border-top-color: #e5ebe5; padding: 14px clamp(20px,4vw,60px) 20px; }
+.pipeline-input :deep(.el-button--primary) { background: #1d7055; border-color: #1d7055; }
+@media (max-width: 760px) { .session-sidebar { width: 170px; } .empty-state { padding-top: 55px; } .example-questions { margin-top: 48px; } }
 </style>

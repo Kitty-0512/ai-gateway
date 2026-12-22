@@ -25,11 +25,12 @@ SEO_TABLE_PREFIX = "ds_seo_"
 
 
 @lru_cache(maxsize=1)
-def load_semantic_config() -> dict[str, Any]:
-    if not _METRICS_FILE.is_file():
-        logger.warning("metrics.yaml 不存在: %s", _METRICS_FILE)
+def load_semantic_config(kind: str = "seo") -> dict[str, Any]:
+    path = _DATA_DIR / ("ecommerce_metrics.yaml" if kind == "ecommerce" else "metrics.yaml")
+    if not path.is_file():
+        logger.warning("指标配置不存在: %s", path)
         return {}
-    with _METRICS_FILE.open(encoding="utf-8") as f:
+    with path.open(encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 
@@ -62,10 +63,12 @@ def build_semantic_context(question: str, table_info: list[dict]) -> str:
     非 SEO 数据集返回空字符串。
     """
     table_names = [t.get("table_name", "") for t in table_info]
-    if not is_seo_dataset(table_names):
+    if any(t.startswith("ds_ec_") for t in table_names):
+        cfg = load_semantic_config("ecommerce")
+    elif is_seo_dataset(table_names):
+        cfg = load_semantic_config("seo")
+    else:
         return ""
-
-    cfg = load_semantic_config()
     if not cfg:
         return ""
 
@@ -123,7 +126,7 @@ def build_semantic_context(question: str, table_info: list[dict]) -> str:
     lines.append("")
     lines.append(
         "生成 SQL 时必须使用上述标准指标对应的列名，"
-        "不要自行猜测「流量」= 其他字段。"
+        "不要自行猜测业务指标口径；多表查询按上述主键关联。"
     )
 
     return "\n".join(lines)
@@ -131,14 +134,17 @@ def build_semantic_context(question: str, table_info: list[dict]) -> str:
 
 def resolve_primary_metric(question: str) -> str | None:
     """从问题中解析最可能的主指标 key（供 Evaluation / 日志使用）。"""
-    cfg = load_semantic_config()
-    aliases = cfg.get("aliases") or {}
-    hits = _match_aliases(question, aliases)
-    if hits:
-        return hits[0][1]
-    for phrase, rule in (cfg.get("phrase_rules") or {}).items():
-        if phrase in question and isinstance(rule, dict):
-            m = rule.get("metric")
-            if isinstance(m, str):
-                return m
+    for kind in ("ecommerce", "seo"):
+        cfg = load_semantic_config(kind)
+        aliases = cfg.get("aliases") or {}
+        hits = _match_aliases(question, aliases)
+        if hits:
+            return hits[0][1]
+    for kind in ("ecommerce", "seo"):
+        cfg = load_semantic_config(kind)
+        for phrase, rule in (cfg.get("phrase_rules") or {}).items():
+            if phrase in question and isinstance(rule, dict):
+                m = rule.get("metric")
+                if isinstance(m, str):
+                    return m
     return None
