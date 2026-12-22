@@ -34,6 +34,7 @@ from app.core.router import resolve_tool
 from app.core.session_store import store
 from app.core.sse_utils import sse_event_generator
 from app.routers import ecommerce_admin, ecommerce_overview, log_diagnose, sql_analyze
+from app.core.auth import router as auth_router, role_from_request, allowed
 
 logging.basicConfig(
     level=logging.INFO,
@@ -212,6 +213,18 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+@app.middleware("http")
+async def require_login(request: Request, call_next):
+    path = request.url.path
+    if path.startswith("/api/") and not (path.startswith("/api/auth/") or path.startswith("/api/health/")):
+        role = role_from_request(request)
+        if not role:
+            return JSONResponse({"detail": "请先登录"}, status_code=401)
+        if not allowed(role, path, request.method):
+            return JSONResponse({"detail": "当前角色无权执行此操作"}, status_code=403)
+        request.state.role = role
+    return await call_next(request)
+
 # CORS
 app.add_middleware(
     CORSMiddleware,
@@ -222,6 +235,7 @@ app.add_middleware(
 )
 
 # 注册子路由（保留专门的端点供直接调用）
+app.include_router(auth_router)
 app.include_router(sql_analyze.router)
 app.include_router(ecommerce_admin.router)
 app.include_router(ecommerce_overview.router)

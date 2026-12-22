@@ -1,5 +1,6 @@
 <template>
-  <AppLayout />
+  <router-view v-if="$route.path === '/login'" />
+  <AppLayout v-else />
 </template>
 
 <script setup>

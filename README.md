@@ -6,11 +6,11 @@
 
 **启动前先配置 `backend/.env`：**从 `.env.example` 复制后，把 `MYSQL_USER`、`MYSQL_PASSWORD` 换成已在本机 MySQL 创建且对 `ai_analyzer` 有权限的真实账号。`your-mysql-password` 和 `sk-your-key-here` 都只是占位符。`/api/health/live` 只说明进程存活；访问 `/api/health/ready` 并看到 `status: ready`，才表示电商数据表可用。自然语言问数还需有效的 `OPENAI_API_KEY`。
 
-**当前范围：**配置 MySQL 后，统一问数会话及消息会写入 `app_sessions` 和 `app_session_messages`，前端也在本机浏览器保存展示状态。电商管理页位于 `/ecommerce-admin`，需在 `backend/.env` 设置 `ECOMMERCE_ADMIN_TOKEN` 后才能操作商品和订单状态。模型使用外部大语言模型接口，未进行本地训练或微调。论文的模型正确率与响应时间须按下述评测脚本实测，不应预填结果。选题与改造说明见 [电商毕设改造方案](docs/ecommerce-thesis-plan.md)。
+**当前范围：**配置 MySQL 后，统一问数会话及消息会写入 `app_sessions` 和 `app_session_messages`，前端也在本机浏览器保存展示状态。登录后按角色开放页面和 API：管理员可管理商品和订单，分析员可查询，访客只读经营概览。模型使用外部大语言模型接口，未进行本地训练或微调。论文的模型正确率与响应时间须按下述评测脚本实测，不应预填结果。选题与改造说明见 [电商毕设改造方案](docs/ecommerce-thesis-plan.md)。
 
 ### 电商功能使用
 
-1. 在 `backend/.env` 配置 MySQL、模型密钥和随机生成的 `ECOMMERCE_ADMIN_TOKEN`。首次启动后端时创建电商演示数据。
+1. 在 `backend/.env` 配置 MySQL、模型密钥和随机生成的 `ECOMMERCE_ADMIN_TOKEN`。可选填 `ECOMMERCE_ANALYST_PASSWORD` 与 `ECOMMERCE_VIEWER_PASSWORD` 启用分析员和访客登录；空密码对应角色不可登录。首次启动后端时创建电商演示数据。管理员登录使用现有 `ECOMMERCE_ADMIN_TOKEN`，不要把密码提交到 Git。
 2. 打开 `http://localhost:3000/analysis`，新建数据分析会话并选择内置电商数据集；可查询销售额、订单数、商品销量等。
 3. 打开 `http://localhost:3000/ecommerce-admin`，输入管理员口令后管理商品、查看订单并修改订单状态。已有订单明细的商品不能删除。
 

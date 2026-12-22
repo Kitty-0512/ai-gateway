@@ -2,7 +2,6 @@
 import { onMounted, reactive, ref } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
-const token = ref(sessionStorage.getItem('ecommerceAdminToken') || '')
 const tab = ref('products')
 const products = ref([])
 const orders = ref([])
@@ -20,7 +19,6 @@ async function api(path, options = {}) {
     ...options,
     headers: {
       'Content-Type': 'application/json',
-      'X-Admin-Token': token.value,
       ...(options.headers || {}),
     },
   })
@@ -33,7 +31,6 @@ async function api(path, options = {}) {
 }
 
 async function loadProducts() {
-  if (!token.value) return
   loading.value = true
   try {
     const data = await api(`/products?page=${productPage.value}&page_size=20`)
@@ -44,7 +41,6 @@ async function loadProducts() {
 }
 
 async function loadOrders() {
-  if (!token.value) return
   loading.value = true
   try {
     const data = await api(`/orders?page=${orderPage.value}&page_size=20`)
@@ -52,12 +48,6 @@ async function loadOrders() {
     orderTotal.value = data.total
   } catch (e) { ElMessage.error(e.message) }
   finally { loading.value = false }
-}
-
-function saveToken() {
-  sessionStorage.setItem('ecommerceAdminToken', token.value)
-  loadProducts()
-  loadOrders()
 }
 
 function openProduct(row = null) {
@@ -105,17 +95,13 @@ async function changeStatus(row, status) {
   } catch (e) { ElMessage.error(e.message) }
 }
 
-onMounted(() => { if (token.value) { loadProducts(); loadOrders() } })
+onMounted(() => { loadProducts(); loadOrders() })
 </script>
 
 <template>
   <div class="page">
     <h1>电商后台管理</h1>
     <p class="hint">管理演示商品与订单状态。修改会影响后续自然语言查询结果。</p>
-    <div class="auth">
-      <el-input v-model="token" type="password" show-password placeholder="输入 backend/.env 中的 ECOMMERCE_ADMIN_TOKEN" />
-      <el-button type="primary" @click="saveToken">连接</el-button>
-    </div>
 
     <el-tabs v-model="tab">
       <el-tab-pane label="商品管理" name="products">

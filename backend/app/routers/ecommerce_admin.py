@@ -1,25 +1,20 @@
 """电商演示数据后台管理接口。写操作需要管理员口令。"""
 from __future__ import annotations
 
-import secrets
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
-from app.core.config import get_settings
 from app.services.sql.db_utils import get_db_sync
 
 router = APIRouter(prefix="/api/ecommerce/admin", tags=["电商后台管理"])
 
 
-def require_admin(x_admin_token: str | None = Header(default=None)) -> None:
-    expected = get_settings().ecommerce_admin_token
-    if not expected:
-        raise HTTPException(status_code=503, detail="尚未配置 ECOMMERCE_ADMIN_TOKEN")
-    if not x_admin_token or not secrets.compare_digest(x_admin_token, expected):
-        raise HTTPException(status_code=401, detail="管理员口令错误")
+def require_admin(request: Request) -> None:
+    if getattr(request.state, "role", None) != "admin":
+        raise HTTPException(status_code=403, detail="仅管理员可访问")
 
 
 class ProductIn(BaseModel):

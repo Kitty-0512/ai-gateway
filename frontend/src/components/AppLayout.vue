@@ -1,8 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useRouter } from 'vue-router'
+import { role, logout } from '@/auth'
 
 const route = useRoute()
+const router = useRouter()
 
 const activeMenu = computed(() => route.path)
 
@@ -12,6 +15,9 @@ const menuItems = [
   { path: '/sql-workspace', label: 'SQL 工作台',  icon: 'Document' },
   { path: '/ecommerce-admin', label: '数据管理', icon: 'Goods' },
 ]
+const visibleMenuItems = computed(() => menuItems.filter((item) => role.value === 'admin' || (role.value === 'analyst' && item.path !== '/ecommerce-admin') || item.path === '/'))
+const roleName = computed(() => ({ admin: '管理员', analyst: '分析员', viewer: '访客' })[role.value] || '')
+async function signOut() { await logout(); router.replace('/login') }
 </script>
 
 <template>
@@ -32,7 +38,7 @@ const menuItems = [
         class="sidebar-menu"
       >
         <el-menu-item
-          v-for="item in menuItems"
+          v-for="item in visibleMenuItems"
           :key="item.path"
           :index="item.path"
         >
@@ -42,11 +48,8 @@ const menuItems = [
       </el-menu>
 
       <div class="sidebar-footer">
-        <div class="status-indicator">
-          <span class="status-dot" />
-          <span class="status-text">系统运行中</span>
-        </div>
-        <div class="version-text">DEMO</div>
+        <span class="status-text">{{ roleName }}</span>
+        <button type="button" class="logout-btn" @click="signOut">退出</button>
       </div>
     </aside>
 
@@ -181,6 +184,7 @@ const menuItems = [
   overflow-y: auto;
   overflow-x: hidden;
 }
+.logout-btn { border: 0; background: none; color: #6c8a75; font-size: 11px; cursor: pointer; }
 
 /* Quiet product navigation */
 .app-layout { background: #f7f9f6; }
